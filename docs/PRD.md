@@ -164,13 +164,17 @@ Swift 6, Swift Package Manager, AppKit, macOS 15 or later, no third-party packag
   tests need no waiting.
 - **`NuimoMac`** (executable): CoreBluetooth, CoreAudio, media keys, processes, menu.
 
+`Info.plist` needs `NSBluetoothAlwaysUsageDescription` (without it macOS ends a bundled app
+at its first Bluetooth call) and `LSUIElement` (no Dock icon).
+
 Rules:
 - Events instead of polling. The keep-awake timer is the only recurring timer, and it runs
   only while connected. Give it a tolerance.
 - Log with `os.Logger`. No log files of our own. Dial movement only at debug level.
 - NuimoBar is MIT licensed and may be used as a source, for example for the icons in
-  `LEDMatrix.swift`. Keep its copyright notice in `THIRD_PARTY.md`. A reviewed clone is at
-  `~/code/third-party/nuimobar`, branch `local/patches`.
+  `LEDMatrix.swift`. Keep its copyright notice in `THIRD_PARTY.md`. Reviewed source:
+  <https://github.com/perelin/nuimobar>, branch `local/patches` (clone on the MacBook:
+  `~/code/third-party/nuimobar`).
 
 ## 7. Build environment
 
@@ -189,11 +193,15 @@ This Mac has the Command Line Tools but no Xcode [verified, Swift 6.4]:
 
 ## 8. Signing
 
-NuimoBar is signed ad hoc, so every rebuild needed a new Accessibility grant [verified].
+NuimoBar is signed ad hoc, and its build script says macOS asks for permissions again after
+every rebuild [source]. The owner had to grant Accessibility again after each one so far;
+the old grant was also reset by hand each time, so this proves nothing by itself.
 
 - Sign with a self-signed code-signing certificate in the login keychain, created once.
   Creating and trusting it is a step for the owner; prepare it as a script or a short guide.
 - The build **fails** if the certificate is missing. No silent fallback to ad hoc.
+- Permission tests count only for the installed app, started with `open`. A binary started
+  from a shell uses the terminal's permissions and hides problems.
 - That macOS keeps the grant with such a certificate is [assumed]. Prove it in M1, before
   anything depends on it.
 
