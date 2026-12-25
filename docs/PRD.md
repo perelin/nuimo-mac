@@ -197,8 +197,10 @@ NuimoBar is signed ad hoc, and its build script says macOS asks for permissions 
 every rebuild [source]. The owner had to grant Accessibility again after each one so far;
 the old grant was also reset by hand each time, so this proves nothing by itself.
 
-- Sign with a self-signed code-signing certificate in the login keychain, created once.
-  Creating and trusting it is a step for the owner; prepare it as a script or a short guide.
+- Sign with a self-signed code-signing certificate in the login keychain. The owner creates
+  it once per Mac with `scripts/setup-signing.sh`. It does not have to be trusted: `codesign`
+  accepts it, and two different binaries got the same designated requirement (identifier
+  plus certificate), which is what macOS compares [verified in a temporary keychain].
 - The build **fails** if the certificate is missing. No silent fallback to ad hoc.
 - Permission tests count only for the installed app, started with `open`. A binary started
   from a shell uses the terminal's permissions and hides problems.
