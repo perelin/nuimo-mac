@@ -94,8 +94,8 @@ Edge taps stay off by default: a swipe can also register as a tap [verified].
   it stays connected and swipes still work [verified].
 - R7a. Only while the Mac's screen is on. When it turns on again, send a frame at once: an LED
   frame wakes a dial that has stopped responding, turning it does not [verified on
-  2026-12-26 with a visible picture after 46 minutes of rest; whether a blank frame wakes it
-  too is still to be confirmed].
+  2026-12-26: a visible picture after 46 minutes of rest, a blank frame after the screen had
+  been off for 5.5 hours].
 - R8. Never cut off a picture that is still being shown.
 - R9. On by default, can be switched off in the menu. It costs battery, and the Nuimo
   does not report whether it is plugged in [verified].
