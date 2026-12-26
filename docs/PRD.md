@@ -3,7 +3,7 @@
 A small native macOS menu-bar app that turns a Senic Nuimo Control into a controller
 for volume, media and a standing desk. It replaces NuimoBar on the owner's MacBook.
 
-- **Status:** ready for implementation, 2026-12-25
+- **Status:** M1 done (2026-12-26), M2 is next
 - **Owner:** Sebastian (GitHub `perelin`), the only user
 - **Working title:** `nuimo-mac`, bundle ID `com.p2lab.nuimo-mac`
 
@@ -204,14 +204,14 @@ the old grant was also reset by hand each time, so this proves nothing by itself
 - The build **fails** if the certificate is missing. No silent fallback to ad hoc.
 - Permission tests count only for the installed app, started with `open`. A binary started
   from a shell uses the terminal's permissions and hides problems.
-- That macOS keeps the grant with such a certificate is [assumed]. Prove it in M1, before
-  anything depends on it.
+- macOS keeps the grant with such a certificate: after one grant, two rebuilds with
+  different code hashes both started with "accessibility granted" [verified, 2026-12-26].
 
 ## 9. Milestones
 
 | M | Content | Done when |
 |---|---------|-----------|
-| M1 | Package, scripts, signing, empty menu-bar app | tests run; Accessibility survives two rebuilds (G5) |
+| M1 (done) | Package, scripts, signing, empty menu-bar app | tests run; Accessibility survives two rebuilds (G5) |
 | M2 | Connection, battery, dial → volume, matrix, keep awake | the owner finds the dial and the display as good as in NuimoBar |
 | M3 | Press, hold, swipes, media keys, desk, config file | every row in section 4 works on the device |
 | M4 | Reconnect after sleep, Open at login, measurements | G1–G3 are met with recorded numbers |

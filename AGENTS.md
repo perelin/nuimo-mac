@@ -1,7 +1,7 @@
 # nuimo-mac
 
 Native macOS menu-bar app for the Senic Nuimo Control. Milestone 1 (skeleton,
-signing) is in progress; there is no connection code yet.
+signing) is done; there is no connection code yet.
 **Read [docs/PRD.md](docs/PRD.md) first**: scope, protocol, milestones, acceptance.
 
 ## Rules
