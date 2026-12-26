@@ -63,8 +63,8 @@ G2 are realistic, not that they are met.
 | Press | play / pause | play/pause icon |
 | Hold 0.5 s | mute on / off | mute icon, or level when unmuted |
 | Swipe left / right | previous / next track | matching icon |
-| Swipe up | `~/.local/bin/desk stand1` | dot |
-| Swipe down | `~/.local/bin/desk sit` | dot |
+| Swipe up | `~/.local/bin/desk stand1` | arrow up |
+| Swipe down | `~/.local/bin/desk sit` | arrow down |
 | Edge taps and holds | nothing | nothing |
 
 Edge taps stay off by default: a swipe can also register as a tap [verified].

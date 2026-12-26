@@ -47,3 +47,11 @@ import Testing
         #expect(icon.pixels.contains(true))
     }
 }
+
+@Test func commandsShowTheDirectionOfTheSwipe() {
+    func litRow(_ row: Int, _ picture: LEDPicture) -> Int { picture.pixels[(row * 9)..<(row * 9 + 9)].filter { $0 }.count }
+    let up = LEDPicture.command(for: .swipeUp), down = LEDPicture.command(for: .swipeDown)
+    #expect(litRow(3, up) == 7 && litRow(5, up) == 1)
+    #expect(litRow(5, down) == 7 && litRow(3, down) == 1)
+    #expect(LEDPicture.command(for: .press) == .dot)
+}

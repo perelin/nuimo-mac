@@ -76,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .nextTrack: press(.next, showing: .next)
         case .previousTrack: press(.previous, showing: .previous)
         case .mute: toggleMute()
-        case .command(let command): run(command)
+        case .command(let command): run(command, showing: .command(for: gesture))
         }
     }
 
@@ -101,12 +101,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func run(_ command: String) {
+    private func run(_ command: String, showing icon: LEDPicture) {
         let hasStarted = commands.run(command, timeout: settings.config.commandTimeoutSeconds) { [weak self] result in
             DispatchQueue.main.async { self?.commandEnded(result) }
         }
         if hasStarted {
-            display.show(.dot)
+            display.show(icon)
         } else {
             log.notice("ignored, another command is still running")
         }

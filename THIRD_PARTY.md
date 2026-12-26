@@ -2,7 +2,7 @@
 
 ## NuimoBar
 
-The icons in `Sources/NuimoCore/Icons.swift` (except `error`) and the byte layout of the LED
+The icons in `Sources/NuimoCore/Icons.swift` (except `error` and the arrows) and the byte layout of the LED
 frame follow <https://github.com/jeanmichel-png/nuimobar>.
 
 ```
