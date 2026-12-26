@@ -110,8 +110,10 @@ Edge taps stay off by default: a swipe can also register as a tap [verified].
 
 **Desk**
 - R14. Only one desk command at a time; further desk gestures are ignored while one is
-  running. Today two swipes in a row start two processes, and one move ended at 0.902 m
-  instead of 0.991 m [verified; the overlap as its cause is assumed].
+  running. NuimoBar starts two processes for two quick swipes [verified].
+  This does not explain why moves to 0.991 m sometimes stop early: 0.902 m on 2026-12-24
+  and 0.910 m on 2026-12-26, the second with a single command [verified]. The `idasen`
+  library gives up when the desk stalls, and `desk` still exits with 0. The cause is open.
 - R15. A command that runs longer than 60 s is terminated and logged.
 - R16. Command failures show an error icon on the matrix and are logged.
 
@@ -234,8 +236,8 @@ the old grant was also reset by hand each time, so this proves nothing by itself
 
 **On the device, by the owner:**
 - fast and slow turning: display calm, volume immediate
-- the dial reacts after 15 min without touch. This has not been confirmed for NuimoBar's
-  built-in version either, only for an external 20 s loop
+- the dial reacts after 15 min without touch. Done on 2026-12-26: it still worked after
+  78 minutes [verified]
 - reconnect after sleep, after leaving the range, after restarting the app
 - switching between speakers and headphones
 
