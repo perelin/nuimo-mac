@@ -3,9 +3,10 @@
 A small native macOS menu-bar app that turns a Senic Nuimo Control into a controller
 for volume, media and a standing desk. It replaces NuimoBar on the owner's MacBook.
 
-- **Status:** M1 done (2026-12-26), M2 is next
-- **Owner:** Sebastian (GitHub `perelin`), the only user
-- **Working title:** `nuimo-mac`, bundle ID `com.p2lab.nuimo-mac`
+- **Status:** M1 to M4 are implemented, M5 (daily use) is running, 2026-12-26
+- **Owner:** [@perelin](https://github.com/perelin), so far the only user
+
+This is the document the app was built from. For using the app, see the [README](../README.md).
 
 Facts below are marked **[verified]** (seen on the owner's device or measured on this
 Mac), **[source]** (read in Senic's SDK or NuimoBar's code, not tested here) or
@@ -13,15 +14,10 @@ Mac), **[source]** (read in Senic's SDK or NuimoBar's code, not tested here) or
 
 ## 1. Why
 
-The owner uses the third-party app NuimoBar and likes how it behaves, but not what it
-costs [verified, 2026-12-25]:
-
-- 107 minutes of CPU time in 31 hours, about 6 % of a core on average.
-- 1.5 GB memory footprint with a peak of 24 GB, while only about 5 MB were in use.
-
-The CPU time comes from one feature the owner does not use: every 0.7 s it walks the
-whole Notification Center through Accessibility. The memory probably has the same
-origin, which is not proven.
+The owner used [NuimoBar](https://github.com/jeanmichel-png/nuimobar), liked how it behaves
+and wanted the same with less running in the background. NuimoBar can show an emoji for
+notifications, and looks for them in the Notification Center every 0.7 s, also without any
+rule. That was most of its CPU time on this Mac [verified].
 
 The point of this project is therefore **less**: the few functions in daily use, driven
 by events. The language is not the lever. Swift was chosen over Rust because every
@@ -55,7 +51,9 @@ G2 are realistic, not that they are met.
 
 ## 4. Behaviour
 
-### Default mapping
+### Mapping of the owner
+
+The built-in defaults are the same without the two desk commands.
 
 | Input | Action | Matrix |
 |-------|--------|--------|
@@ -184,8 +182,7 @@ Rules:
   connection changes, to judge the battery over days. Dial movement only at debug level.
 - NuimoBar is MIT licensed and may be used as a source, for example for the icons in
   `LEDMatrix.swift`. Keep its copyright notice in `THIRD_PARTY.md`. Reviewed source:
-  <https://github.com/perelin/nuimobar>, branch `local/patches` (clone on the MacBook:
-  `~/code/third-party/nuimobar`).
+  <https://github.com/perelin/nuimobar>, branch `local/patches`.
 
 ## 7. Build environment
 
@@ -254,7 +251,6 @@ instead of `desk` and never start a desk move without announcing it.
 - The Nuimo accepts one connection, so NuimoBar must be quit while nuimo-mac is tested.
 - For M5: turn off "Open at Login" in NuimoBar and quit it, but keep it installed until the
   48 hours are over. Rollback is the reverse.
-- Afterwards update `~/agents/home/nuimo/`, the operational documentation.
 
 ## 12. Open questions
 

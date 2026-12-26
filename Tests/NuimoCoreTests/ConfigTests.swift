@@ -9,7 +9,11 @@ private func message(_ json: String) -> String {
 }
 
 @Test func theDefaultFileIsTheDefault() throws {
-    #expect(try parse(Config.defaultFile) == Config())
+    let config = try parse(Config.defaultFile)
+    #expect(config.dialSpeed == 1 && config.holdSeconds == 0.5 && config.commandTimeoutSeconds == 60)
+    for gesture in Gesture.allCases {
+        #expect(config.action(for: gesture) == Config().action(for: gesture))
+    }
     #expect(try parse("{}") == Config())
 }
 

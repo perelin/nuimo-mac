@@ -26,8 +26,6 @@ public struct Config: Equatable, Sendable {
         .hold: .mute,
         .swipeLeft: .previousTrack,
         .swipeRight: .nextTrack,
-        .swipeUp: .command("~/.local/bin/desk stand1"),
-        .swipeDown: .command("~/.local/bin/desk sit"),
     ]
 
     public func action(for gesture: Gesture) -> Action { actions[gesture] ?? .none }
@@ -42,8 +40,8 @@ public struct Config: Equatable, Sendable {
         "hold": "mute",
         "swipeLeft": "previousTrack",
         "swipeRight": "nextTrack",
-        "swipeUp": { "command": "~/.local/bin/desk stand1" },
-        "swipeDown": { "command": "~/.local/bin/desk sit" }
+        "swipeUp": "none",
+        "swipeDown": "none"
       }
     }
 
