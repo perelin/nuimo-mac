@@ -30,7 +30,9 @@ final class Display {
     func disconnected() { schedule.disconnected(); run() }
     func show(_ picture: LEDPicture) { schedule.show(picture); run() }
 
-    private var now: Double { ProcessInfo.processInfo.systemUptime }
+    /// Keeps counting while the Mac sleeps, so that the frame after a night is overdue.
+    private let start = ContinuousClock.now
+    private var now: Double { (ContinuousClock.now - start) / .seconds(1) }
 
     private func run() {
         timer?.invalidate()

@@ -2,7 +2,8 @@
 
 Native macOS menu-bar app for the Senic Nuimo Control. Milestone 1 (skeleton,
 signing) is done. Milestone 2 (connection, dial,
-matrix, keep awake) is implemented on branch `m2-dial` and waits for the owner's device test.
+matrix, keep awake) is done. Milestones 3 (gestures, desk, config) and 4 (sleep, login,
+measurements) are implemented on branch `m3-gestures` and wait for the owner's device test.
 **Read [docs/PRD.md](docs/PRD.md) first**: scope, protocol, milestones, acceptance.
 
 ## Rules

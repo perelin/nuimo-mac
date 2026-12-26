@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import NuimoCore
 import os
+import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -39,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         workspace.addObserver(self, selector: #selector(screenTurnedOff), name: NSWorkspace.screensDidSleepNotification, object: nil)
         workspace.addObserver(self, selector: #selector(screenTurnedOn), name: NSWorkspace.screensDidWakeNotification, object: nil)
 
+        workspace.addObserver(self, selector: #selector(macWokeUp), name: NSWorkspace.didWakeNotification, object: nil)
+
         loadConfig()
         systemVolume.start()
         connection.onBatteryChange = { [log] in
@@ -54,6 +57,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         BatteryLog.add("connection", "\(state)")
         state == .connected ? display.connected() : display.disconnected()
         button.cancel()
+    }
+
+    @objc private func macWokeUp() {
+        log.notice("the Mac woke up")
+        BatteryLog.add("mac", "woke up")
+        connection.macWokeUp()
     }
 
     @objc private func screenTurnedOff() {
@@ -185,6 +194,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         keepAwake.target = self
         keepAwake.state = display.keepsAwake ? .on : .off
         keepAwake.toolTip = "Keeps the dial responsive while the screen is on. Uses more battery."
+        let login = menu.addItem(withTitle: "Open at Login", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
+        login.target = self
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         if !AXIsProcessTrusted() {
             let grant = menu.addItem(withTitle: "Grant Accessibility Access…",
                                      action: #selector(grantAccessibility), keyEquivalent: "")
@@ -206,6 +218,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         display.keepsAwake.toggle()
         UserDefaults.standard.set(display.keepsAwake, forKey: Self.keepAwakeKey)
         BatteryLog.add("keepAwake", display.keepsAwake ? "on" : "off")
+    }
+
+    @objc private func toggleOpenAtLogin() {
+        do {
+            if SMAppService.mainApp.status == .enabled {
+                try SMAppService.mainApp.unregister()
+            } else {
+                try SMAppService.mainApp.register()
+            }
+            log.notice("open at login: \(SMAppService.mainApp.status == .enabled ? "on" : "off", privacy: .public)")
+        } catch {
+            log.error("open at login failed: \(error.localizedDescription, privacy: .public)")
+            NSApp.activate()
+            NSAlert(error: error).runModal()
+        }
     }
 
     @objc private func editConfig() { settings.edit() }

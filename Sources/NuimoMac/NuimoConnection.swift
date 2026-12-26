@@ -73,6 +73,12 @@ final class NuimoConnection: NSObject {
         }
     }
 
+    /// macOS should complete a pending request after sleep by itself; asking again is harmless.
+    func macWokeUp() {
+        guard state != .connected else { return }
+        findNuimo()
+    }
+
     /// Asking for a known Nuimo needs no scan, and the request has no timeout: macOS
     /// completes it whenever the Nuimo shows up.
     private func findNuimo() {
