@@ -1,5 +1,5 @@
 /// A 9×9 picture for the LED matrix and how to show it.
-public struct Picture: Equatable, Sendable {
+public struct LEDPicture: Equatable, Sendable {
     public static let side = 9
     public static let maximumSeconds = 25.5
 
@@ -22,11 +22,11 @@ public struct Picture: Equatable, Sendable {
         self.init(pixels: rows.joined().map { $0 != "." }, seconds: seconds, fades: fades)
     }
 
-    public static let blank = Picture(pixels: Array(repeating: false, count: 81), seconds: 0.1)
+    public static let blank = LEDPicture(pixels: Array(repeating: false, count: 81), seconds: 0.1)
 
     /// A bar filling from the bottom. It fades because the matrix visibly blinks on every
     /// frame otherwise, even when the picture stays the same.
-    public static func level(_ value: Double) -> Picture {
+    public static func level(_ value: Double) -> LEDPicture {
         let lit = Int((min(max(value, 0), 1) * Double(side)).rounded())
         var pixels = Array(repeating: false, count: side * side)
         for row in (side - lit)..<side {
@@ -35,7 +35,7 @@ public struct Picture: Equatable, Sendable {
         if lit == 0 {
             for column in [2, 4, 6] { pixels[(side - 1) * side + column] = true }
         }
-        return Picture(pixels: pixels, fades: true)
+        return LEDPicture(pixels: pixels, fades: true)
     }
 
     /// 81 pixels (lowest bit first), fade flag in byte 10, brightness, display time in 0.1 s.

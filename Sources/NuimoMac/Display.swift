@@ -21,7 +21,7 @@ final class Display {
 
     func connected() { schedule.connected(at: now); run() }
     func disconnected() { schedule.disconnected(); run() }
-    func show(_ picture: Picture) { schedule.show(picture); run() }
+    func show(_ picture: LEDPicture) { schedule.show(picture); run() }
 
     private var now: Double { ProcessInfo.processInfo.systemUptime }
 

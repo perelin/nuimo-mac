@@ -31,6 +31,13 @@ final class SystemVolume {
         if let request = requests.submit(Request(volume: volume, requested: requested)) { send(request) }
     }
 
+    /// Calls back with the new state, or nil if the device cannot be muted.
+    func toggleMute(done: @escaping @MainActor (Bool?) -> Void) {
+        device.toggleMute { isMuted in
+            DispatchQueue.main.async { done(isMuted) }
+        }
+    }
+
     private func send(_ request: Request) {
         device.set(request.volume, requested: request.requested) { [weak self] in
             DispatchQueue.main.async {
@@ -57,6 +64,10 @@ private final class OutputDevice: @unchecked Sendable {
         mSelector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
         mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
 
+    private var mute = AudioObjectPropertyAddress(
+        mSelector: kAudioDevicePropertyMute,
+        mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
+
     func start(report: @escaping @Sendable (Double?) -> Void) {
         queue.async { [self] in
             self.report = report
@@ -76,6 +87,19 @@ private final class OutputDevice: @unchecked Sendable {
             }
             log.debug("volume \(volume, format: .fixed(precision: 3), privacy: .public) called after \((start - requested) / .milliseconds(1), format: .fixed(precision: 2), privacy: .public) ms, device took \((ContinuousClock.now - start) / .milliseconds(1), format: .fixed(precision: 1), privacy: .public) ms")
             done()
+        }
+    }
+
+    func toggleMute(done: @escaping @Sendable (Bool?) -> Void) {
+        queue.async { [self] in
+            var isMuted = UInt32(0)
+            var size = UInt32(MemoryLayout<UInt32>.size)
+            guard let device, AudioObjectGetPropertyData(device, &mute, 0, nil, &size, &isMuted) == noErr else {
+                return done(nil)
+            }
+            isMuted = isMuted == 0 ? 1 : 0
+            let status = AudioObjectSetPropertyData(device, &mute, 0, nil, size, &isMuted)
+            done(status == noErr ? isMuted == 1 : nil)
         }
     }
 

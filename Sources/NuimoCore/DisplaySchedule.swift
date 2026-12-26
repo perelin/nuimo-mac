@@ -19,7 +19,7 @@ public struct DisplaySchedule: Sendable {
     private var readyAt: Double?
     private var lastWrite = -Double.infinity
     private var shownUntil = -Double.infinity
-    private var pending: Picture?
+    private var pending: LEDPicture?
 
     public init(keepsAwake: Bool) {
         self.keepsAwake = keepsAwake
@@ -37,7 +37,7 @@ public struct DisplaySchedule: Sendable {
         pending = nil
     }
 
-    public mutating func show(_ picture: Picture) {
+    public mutating func show(_ picture: LEDPicture) {
         guard readyAt != nil else { return }
         pending = picture
     }
@@ -57,7 +57,7 @@ public struct DisplaySchedule: Sendable {
         return write(.blank, at: now)
     }
 
-    private mutating func write(_ picture: Picture, at now: Double) -> Step {
+    private mutating func write(_ picture: LEDPicture, at now: Double) -> Step {
         lastWrite = now
         shownUntil = now + picture.seconds
         return .write(picture.bytes)

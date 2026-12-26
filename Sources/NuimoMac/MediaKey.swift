@@ -2,7 +2,7 @@ import AppKit
 
 /// The media keys of a keyboard. Posting them needs Accessibility.
 enum MediaKey: Int {
-    case volumeUp = 0, volumeDown = 1
+    case volumeUp = 0, volumeDown = 1, mute = 7, playPause = 16, next = 17, previous = 18
 
     @MainActor
     func press() {

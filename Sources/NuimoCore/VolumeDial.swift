@@ -5,6 +5,9 @@ public struct VolumeDial: Sendable {
     /// The volume keys move in sixteenths.
     public static let keySteps = 16.0
 
+    /// 1 means that a full turn covers the whole range.
+    public var speed = 1.0
+
     private var target = 0.0
     private var keyRemainder = 0.0
     private var lastTurn = -Double.infinity
@@ -16,7 +19,7 @@ public struct VolumeDial: Sendable {
     public mutating func turn(_ units: Int, at now: Double, current: () -> Double) -> Double {
         if now - lastTurn > Self.pause { target = current() }
         lastTurn = now
-        target = min(max(target + Double(units) / NuimoInput.unitsPerTurn, 0), 1)
+        target = min(max(target + turns(units), 0), 1)
         return target
     }
 
@@ -24,9 +27,13 @@ public struct VolumeDial: Sendable {
     public mutating func keyPresses(for units: Int, at now: Double) -> Int {
         if now - lastTurn > Self.pause { keyRemainder = 0 }
         lastTurn = now
-        keyRemainder += Double(units) / NuimoInput.unitsPerTurn * Self.keySteps
+        keyRemainder += turns(units) * Self.keySteps
         let presses = keyRemainder.rounded(.towardZero)
         keyRemainder -= presses
         return Int(presses)
+    }
+
+    private func turns(_ units: Int) -> Double {
+        Double(units) / NuimoInput.unitsPerTurn * speed
     }
 }

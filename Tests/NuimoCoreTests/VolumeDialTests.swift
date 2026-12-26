@@ -37,3 +37,9 @@ import Testing
     #expect(dial.keyPresses(for: 100, at: 0.2) == 1)
     #expect(dial.keyPresses(for: -331, at: 2) == -1)
 }
+
+@Test func speedScalesTheDial() {
+    var dial = VolumeDial()
+    dial.speed = 0.5
+    #expect(dial.turn(2650, at: 0, current: { 0 }) == 0.5)
+}
