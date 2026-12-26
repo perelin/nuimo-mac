@@ -40,15 +40,22 @@ final class NuimoConnection: NSObject {
             onStateChange(state)
         }
     }
-    private(set) var battery: Int?
+    private(set) var battery: Int? {
+        didSet {
+            if let battery, battery != oldValue { onBatteryChange(battery) }
+        }
+    }
 
     var onStateChange: (State) -> Void = { _ in }
     var onInput: (NuimoInput) -> Void = { _ in }
+    var onBatteryChange: (Int) -> Void = { _ in }
 
     private let log = Logger(subsystem: "com.p2lab.nuimo-mac", category: "bluetooth")
     private var central: CBCentralManager?
     private var nuimo: CBPeripheral?
     private var pictureCharacteristic: CBCharacteristic?
+    private var batteryCharacteristic: CBCharacteristic?
+    private var batteryReadAt = ContinuousClock.now
     private var reportsDial = false
 
     func start() {
@@ -58,6 +65,12 @@ final class NuimoConnection: NSObject {
     func write(_ picture: [UInt8]) {
         guard state == .connected, let nuimo, let pictureCharacteristic else { return }
         nuimo.writeValue(Data(picture), for: pictureCharacteristic, type: .withoutResponse)
+
+        // It is unknown whether the Nuimo announces every change, so ask once an hour as well.
+        if let batteryCharacteristic, ContinuousClock.now - batteryReadAt > .seconds(3600) {
+            batteryReadAt = .now
+            nuimo.readValue(for: batteryCharacteristic)
+        }
     }
 
     /// Asking for a known Nuimo needs no scan, and the request has no timeout: macOS
@@ -88,6 +101,7 @@ final class NuimoConnection: NSObject {
     private func reset() {
         nuimo = nil
         pictureCharacteristic = nil
+        batteryCharacteristic = nil
         reportsDial = false
         battery = nil
     }
@@ -152,6 +166,8 @@ extension NuimoConnection: @preconcurrency CBPeripheralDelegate {
                 pictureCharacteristic = characteristic
                 checkIfUsable()
             case ID.battery:
+                batteryCharacteristic = characteristic
+                batteryReadAt = .now
                 peripheral.readValue(for: characteristic)
                 peripheral.setNotifyValue(true, for: characteristic)
             default:

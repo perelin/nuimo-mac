@@ -41,22 +41,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         loadConfig()
         systemVolume.start()
+        connection.onBatteryChange = { [log] in
+            log.notice("battery \($0, privacy: .public) %")
+            BatteryLog.add("battery", "\($0)")
+        }
+        BatteryLog.add("app", "started")
         connection.start()
     }
 
     private func connectionChanged(to state: NuimoConnection.State) {
         statusItem?.button?.appearsDisabled = state != .connected
+        BatteryLog.add("connection", "\(state)")
         state == .connected ? display.connected() : display.disconnected()
         button.cancel()
     }
 
     @objc private func screenTurnedOff() {
         log.notice("screen off, the Nuimo may sleep")
+        BatteryLog.add("screen", "off")
         display.isScreenOn = false
     }
 
     @objc private func screenTurnedOn() {
         log.notice("screen on")
+        BatteryLog.add("screen", "on")
         display.isScreenOn = true
     }
 
@@ -197,6 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleKeepAwake() {
         display.keepsAwake.toggle()
         UserDefaults.standard.set(display.keepsAwake, forKey: Self.keepAwakeKey)
+        BatteryLog.add("keepAwake", display.keepsAwake ? "on" : "off")
     }
 
     @objc private func editConfig() { settings.edit() }

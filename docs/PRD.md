@@ -180,7 +180,8 @@ at its first Bluetooth call) and `LSUIElement` (no Dock icon).
 Rules:
 - Events instead of polling. The keep-awake timer is the only recurring timer, and it runs
   only while connected. Give it a tolerance.
-- Log with `os.Logger`. No log files of our own. Dial movement only at debug level.
+- Log with `os.Logger`. The only file is `battery.csv` next to the config: battery, screen and
+  connection changes, to judge the battery over days. Dial movement only at debug level.
 - NuimoBar is MIT licensed and may be used as a source, for example for the icons in
   `LEDMatrix.swift`. Keep its copyright notice in `THIRD_PARTY.md`. Reviewed source:
   <https://github.com/perelin/nuimobar>, branch `local/patches` (clone on the MacBook:
