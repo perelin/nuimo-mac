@@ -10,13 +10,20 @@ final class Display {
     private let write: ([UInt8]) -> Void
 
     init(keepsAwake: Bool, write: @escaping ([UInt8]) -> Void) {
+        self.keepsAwake = keepsAwake
         schedule = DisplaySchedule(keepsAwake: keepsAwake)
         self.write = write
     }
 
-    var keepsAwake: Bool {
-        get { schedule.keepsAwake }
-        set { schedule.keepsAwake = newValue; run() }
+    /// The setting. It takes effect only while the screen is on, to spare the battery.
+    var keepsAwake: Bool { didSet { updateKeepAwake() } }
+    var isScreenOn = true { didSet { updateKeepAwake() } }
+
+    /// After a longer break the next blank frame is overdue and goes out at once, which also
+    /// wakes a Nuimo whose dial has stopped responding.
+    private func updateKeepAwake() {
+        schedule.keepsAwake = keepsAwake && isScreenOn
+        run()
     }
 
     func connected() { schedule.connected(at: now); run() }

@@ -35,6 +35,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         connection.onStateChange = { [weak self] in self?.connectionChanged(to: $0) }
         connection.onInput = { [weak self] in self?.handle($0) }
+        let workspace = NSWorkspace.shared.notificationCenter
+        workspace.addObserver(self, selector: #selector(screenTurnedOff), name: NSWorkspace.screensDidSleepNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(screenTurnedOn), name: NSWorkspace.screensDidWakeNotification, object: nil)
+
         loadConfig()
         systemVolume.start()
         connection.start()
@@ -44,6 +48,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem?.button?.appearsDisabled = state != .connected
         state == .connected ? display.connected() : display.disconnected()
         button.cancel()
+    }
+
+    @objc private func screenTurnedOff() {
+        log.notice("screen off, the Nuimo may sleep")
+        display.isScreenOn = false
+    }
+
+    @objc private func screenTurnedOn() {
+        log.notice("screen on")
+        display.isScreenOn = true
     }
 
     // MARK: Input
@@ -162,7 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let keepAwake = menu.addItem(withTitle: "Keep awake", action: #selector(toggleKeepAwake), keyEquivalent: "")
         keepAwake.target = self
         keepAwake.state = display.keepsAwake ? .on : .off
-        keepAwake.toolTip = "Keeps the dial responsive when idle. Uses more battery."
+        keepAwake.toolTip = "Keeps the dial responsive while the screen is on. Uses more battery."
         if !AXIsProcessTrusted() {
             let grant = menu.addItem(withTitle: "Grant Accessibility Access…",
                                      action: #selector(grantAccessibility), keyEquivalent: "")

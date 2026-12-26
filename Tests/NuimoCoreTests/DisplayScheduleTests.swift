@@ -62,3 +62,21 @@ private func ready(keepsAwake: Bool = true) -> DisplaySchedule {
     s.disconnected()
     #expect(s.next(at: 200) == .idle)
 }
+
+@Test func aLongBreakEndsWithAnImmediateFrame() {
+    var s = ready()
+    _ = s.next(at: 20)
+    s.keepsAwake = false
+    #expect(s.next(at: 40) == .idle)
+    s.keepsAwake = true
+    #expect(s.next(at: 3600) == .write(blank))
+    #expect(s.next(at: 3600) == .wait(until: 3620, isKeepAwake: true))
+}
+
+@Test func aShortBreakNeedsNoExtraFrame() {
+    var s = ready()
+    _ = s.next(at: 20)
+    s.keepsAwake = false
+    s.keepsAwake = true
+    #expect(s.next(at: 25) == .wait(until: 40, isKeepAwake: true))
+}
