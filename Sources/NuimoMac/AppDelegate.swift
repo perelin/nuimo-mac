@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var display = Display(keepsAwake: UserDefaults.standard.bool(forKey: Self.keepAwakeKey)) {
         [connection] in connection.write($0)
     }
+    private let systemVolume = SystemVolume()
     private var volumeDial = VolumeDial()
     private var statusItem: NSStatusItem?
 
@@ -31,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         connection.onStateChange = { [weak self] in self?.connectionChanged(to: $0) }
         connection.onInput = { [weak self] in self?.handle($0) }
+        systemVolume.start()
         connection.start()
     }
 
@@ -49,18 +51,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func turn(_ units: Int) {
-        let start = ContinuousClock.now
+        let received = ContinuousClock.now
         let now = ProcessInfo.processInfo.systemUptime
-        if let current = SystemVolume.current {
+        if let current = systemVolume.current {
             let volume = volumeDial.turn(units, at: now, current: { current })
-            SystemVolume.set(volume)
-            let elapsed = ContinuousClock.now - start
+            systemVolume.set(volume, requested: received)
             display.show(.level(volume))
-            log.debug("dial \(units, privacy: .public) volume \(volume, format: .fixed(precision: 3), privacy: .public) took \(elapsed / .microseconds(1), format: .fixed(precision: 0), privacy: .public) µs")
         } else {
             let presses = volumeDial.keyPresses(for: units, at: now)
             for _ in 0..<abs(presses) { (presses > 0 ? MediaKey.volumeUp : .volumeDown).press() }
         }
+        log.debug("dial \(units, privacy: .public)")
     }
 
     // MARK: Menu

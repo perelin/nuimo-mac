@@ -33,7 +33,7 @@ interface needed here (CoreBluetooth, AppKit, CoreAudio, media keys) is native t
 |---|------|--------|----------------|
 | G1 | Idle CPU, connected, keep-awake on | < 0.1 % of a core | CPU time difference (`ps -o time=`) over 10 min without input |
 | G2 | Memory | < 30 MB physical footprint, growth < 5 MB in 24 h | `vmmap -summary <pid>`, not RSS (RSS counts shared frameworks) |
-| G3 | The dial feels immediate | < 20 ms from BLE callback to the volume call | signposts or timestamps in a debug build |
+| G3 | The dial feels immediate | < 20 ms from BLE callback to the volume call at the start of a turn; later values never queue up behind a slow device | debug log, category `volume` |
 | G4 | Same behaviour as today | every row in section 4 | owner on the device |
 | G5 | Rebuilding does not cost permissions | Accessibility survives two rebuilds in a row | section 8 |
 
@@ -76,6 +76,10 @@ Edge taps stay off by default: a swipe can also register as a tap [verified].
   suppresses the press.
 - R2. Clockwise is louder. Volume is set directly through CoreAudio on the current
   default output device, and keeps working when that device changes.
+- R2a. CoreAudio calls never run on the main thread. On the owner's Thunderbolt dock, setting
+  the volume takes about 170 ms, checking for the property 46 ms and reading it 14 ms
+  [verified]. One call at a time, and only the newest waiting value is sent. The current
+  volume comes from a property listener, not from asking before each step.
 - R3. If the output device has no software volume, send volume key events instead.
 - R4. Do not accumulate rounding errors: keep the target volume locally during a turn
   and read the real value again after 0.5 s without movement.
