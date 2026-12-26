@@ -1,0 +1,42 @@
+import Testing
+@testable import NuimoCore
+
+@Test func bytesOfSinglePixels() {
+    func bytes(_ index: Int) -> [UInt8] {
+        var pixels = Array(repeating: false, count: 81)
+        pixels[index] = true
+        return Array(Picture(pixels: pixels).bytes.prefix(11))
+    }
+    #expect(bytes(0) == [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    #expect(bytes(9) == [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    #expect(bytes(80) == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+}
+
+@Test func fadeBrightnessAndTime() {
+    let off = Array(repeating: false, count: 81)
+    #expect(Picture(pixels: off, brightness: 1, seconds: 25.5, fades: true).bytes.suffix(3) == [0x10, 255, 255])
+    #expect(Picture(pixels: off, brightness: 0, seconds: 1).bytes.suffix(3) == [0, 0, 10])
+    #expect(Picture(pixels: off, brightness: 7, seconds: 99).bytes.suffix(2) == [255, 255])
+    #expect(Picture(pixels: off, brightness: -1, seconds: -1).bytes.suffix(2) == [0, 0])
+}
+
+@Test func levelBar() {
+    func litRows(_ value: Double) -> Int {
+        let pixels = Picture.level(value).pixels
+        return (0..<9).filter { pixels[$0 * 9 + 3] }.count
+    }
+    #expect(litRows(0) == 0)
+    #expect(Picture.level(0).pixels.filter { $0 }.count == 3)
+    #expect(litRows(0.5) == 5)
+    #expect(litRows(1) == 9)
+    #expect(litRows(2) == 9)
+    #expect(Picture.level(0.12).pixels[8 * 9 + 3])
+    #expect(!Picture.level(0.12).pixels[0 * 9 + 3])
+    #expect(Picture.level(0.5).fades)
+}
+
+@Test func picturesFromRows() {
+    let rows = ["#........"] + Array(repeating: ".........", count: 7) + ["........#"]
+    let picture = Picture(rows: rows)
+    #expect(picture.pixels.enumerated().filter(\.element).map(\.offset) == [0, 80])
+}

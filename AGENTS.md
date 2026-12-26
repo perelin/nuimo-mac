@@ -1,7 +1,8 @@
 # nuimo-mac
 
 Native macOS menu-bar app for the Senic Nuimo Control. Milestone 1 (skeleton,
-signing) is done; there is no connection code yet.
+signing) is done. Milestone 2 (connection, dial,
+matrix, keep awake) is implemented on branch `m2-dial` and waits for the owner's device test.
 **Read [docs/PRD.md](docs/PRD.md) first**: scope, protocol, milestones, acceptance.
 
 ## Rules

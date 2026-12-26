@@ -1,0 +1,61 @@
+import Foundation
+import NuimoCore
+
+/// Runs a `DisplaySchedule` with one timer that is only set while something is due.
+@MainActor
+final class Display {
+    private var schedule: DisplaySchedule
+    private var timer: Timer?
+    private var activity: NSObjectProtocol?
+    private let write: ([UInt8]) -> Void
+
+    init(keepsAwake: Bool, write: @escaping ([UInt8]) -> Void) {
+        schedule = DisplaySchedule(keepsAwake: keepsAwake)
+        self.write = write
+    }
+
+    var keepsAwake: Bool {
+        get { schedule.keepsAwake }
+        set { schedule.keepsAwake = newValue; run() }
+    }
+
+    func connected() { schedule.connected(at: now); run() }
+    func disconnected() { schedule.disconnected(); run() }
+    func show(_ picture: Picture) { schedule.show(picture); run() }
+
+    private var now: Double { ProcessInfo.processInfo.systemUptime }
+
+    private func run() {
+        timer?.invalidate()
+        timer = nil
+        while true {
+            switch schedule.next(at: now) {
+            case .write(let bytes):
+                write(bytes)
+            case .wait(let until, let isKeepAwake):
+                holdActivity(schedule.keepsAwake)
+                let timer = Timer(timeInterval: max(until - now, 0.001), repeats: false) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.run() }
+                }
+                timer.tolerance = isKeepAwake ? 2 : 0
+                RunLoop.main.add(timer, forMode: .common)
+                self.timer = timer
+                return
+            case .idle:
+                holdActivity(false)
+                return
+            }
+        }
+    }
+
+    /// Without this, App Nap may stretch the keep-awake timer. The Mac can still sleep.
+    private func holdActivity(_ isNeeded: Bool) {
+        if isNeeded, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeping the Nuimo awake")
+        } else if !isNeeded, let current = activity {
+            ProcessInfo.processInfo.endActivity(current)
+            activity = nil
+        }
+    }
+}
